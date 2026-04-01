@@ -1,0 +1,83 @@
+name: Egyedi Teszt Futtatasa
+
+on:
+  workflow_dispatch:
+    inputs:
+      teszt_eset:
+        description: 'Teszteset azonosítója (Bármilyen szám lehet, pl. 999)'
+        required: true
+        type: string
+        default: '999'
+      kerelmek:
+        description: 'Kérelmek szintje'
+        required: true
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+        default: '1'
+      melyseg:
+        description: 'Keresési mélység (Lánchossz)'
+        required: true
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+        default: '3'
+      eltolas:
+        description: 'Eltolás mértéke (0 = kikapcsolva)'
+        required: true
+        type: choice
+        options:
+          - '0'
+          - '1'
+          - '2'
+          - '3'
+        default: '0'
+      hiba:
+        description: 'Megengedett hibaszám (0 = kikapcsolva)'
+        required: true
+        type: choice
+        options:
+          - '0'
+          - '1'
+          - '2'
+          - '3'
+        default: '0'
+
+jobs:
+  run-model:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kód letöltése a GitHubról
+        uses: actions/checkout@v4
+        
+      - name: Python 3.10 beállítása
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          
+      - name: Könyvtárak telepítése
+        run: pip install pandas numpy holidays
+        
+      - name: Vezénylés futtatása
+        env:
+          INPUT_TESZT_ESET: ${{ github.event.inputs.teszt_eset }}
+          INPUT_KERELMEK: ${{ github.event.inputs.kerelmek }}
+          INPUT_MELYSEG: ${{ github.event.inputs.melyseg }}
+          INPUT_ELTOLAS: ${{ github.event.inputs.eltolas }}
+          INPUT_HIBA: ${{ github.event.inputs.hiba }}
+        run: python run_github.py
+        
+      - name: Eredmények letöltésének előkészítése
+        uses: actions/upload-artifact@v4
+        with:
+          name: Eredmenyek-${{ github.event.inputs.teszt_eset }}
+          path: |
+            statisztika/
+            eredmenyek.csv
